@@ -1,0 +1,31 @@
+[
+  {
+    "id": "AI-H06",
+    "name": "test fixture or seed step makes a real external call",
+    "family": "H",
+    "repo": "marin-community/levanter",
+    "repo_kind": "library, SDK, or framework",
+    "database": null,
+    "stars": 672,
+    "language": "Python",
+    "license": "Apache-2.0",
+    "pr_url": "https://github.com/marin-community/levanter/pull/1055",
+    "pr_title": "Avoid network downloads in tests",
+    "merged": true,
+    "agent": "OpenAI_Codex",
+    "files": [
+      "tests/conftest.py",
+      "tests/test_sft.py",
+      "tests/test_supervised.py",
+      "tests/test_text.py"
+    ],
+    "what_was_seen": "The removed lines show several unit tests calling AutoTokenizer.from_pretrained(\"gpt2\") directly, which downloads the tokenizer from the Hugging Face Hub on every fresh test environment and fails offline or when the Hub rate limits CI. The fix adds a session fixture that builds the tokenizer from a JSON file checked into the repo and switches the tests to it. The PR title, Avoid network downloads in tests, names the shape.",
+    "hunk": "-def test_reinitialize_some_tokens():\n+def test_reinitialize_some_tokens(local_gpt2_tokenizer):\n     # Setup test data\n     embed_dim = 32\n     tokens_to_reinit = [\"<|test_token|>\", \"<|another_token|>\"]\n \n     # Create a simple tokenizer with our test tokens\n-    tokenizer = AutoTokenizer.from_pretrained(\"gpt2\")\n+    tokenizer = local_gpt2_tokenizer\n     tokenizer.add_special_tokens({\"additional_special_tokens\": tokens_to_reinit})\n     vocab_size = len(tokenizer)\n...\n+@pytest.fixture(scope=\"session\")\n+def local_gpt2_tokenizer(tmp_path_factory):\n+    \"\"\"Load a GPT2 tokenizer from a local JSON file to avoid network downloads.\"\"\"\n+\n+    config_src = Path(__file__).parent / \"gpt2_tokenizer_config.json\"\n+    tmpdir = tmp_path_factory.mktemp(\"gpt2_tok\")\n+    shutil.copy(config_src, tmpdir / \"tokenizer.json\")",
+    "kind": "fixes",
+    "confidence": "high",
+    "evidence": "fix PR shows the defect",
+    "repaired": "this PR is the repair",
+    "stage_caught": null,
+    "source": "AIDev pattern search"
+  }
+]
