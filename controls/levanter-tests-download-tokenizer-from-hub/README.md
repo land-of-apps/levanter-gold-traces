@@ -1,6 +1,24 @@
 # Levanter: unit tests download the GPT-2 tokenizer from the Hugging Face Hub
 
-    upstream       marin-community/levanter
+<!-- cover:start -->
+## At a glance
+
+Levanter is a JAX framework for training language models. Five of its unit tests loaded the GPT-2 tokenizer by name, which downloads it from the Hugging Face Hub when the cache is empty. On a fresh CI runner, offline, or under Hub rate limits, those tests failed in set-up with a network error instead of testing what they were written for, although a copy of the tokenizer was already checked in. PR 1055 uses the local copy. **Resiliency, other I/O, test reliability.** Control case (fixed upstream); captured, not reproduced.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## Recordings
+
+This case was captured from the upstream fix and has not been reproduced or recorded with AppMap yet. The issue graph is drawn from the code at the commit before the fix. It is a Python test suite, so it could be recorded with appmap-python to show the outbound HTTPS calls.
+
+## Where to look
+
+The defect and the fix are quoted from the code in the sections below; the fix itself is in [`files/fix.diff`](files/fix.diff).
+
+---
+<!-- cover:end -->
+
+upstream       marin-community/levanter
     what it is     JAX training framework for language models. Its test suite exercises
                    data pipelines and SFT (supervised fine tuning) loaders that need a
                    tokenizer

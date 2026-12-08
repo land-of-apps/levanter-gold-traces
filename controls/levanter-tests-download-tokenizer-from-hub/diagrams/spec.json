@@ -1,0 +1,41 @@
+{
+ "summary": "Levanter is a JAX framework for training language models. Five of its unit tests loaded the GPT-2 tokenizer by name, which downloads it from the Hugging Face Hub when the cache is empty. On a fresh CI runner, offline, or under Hub rate limits, those tests failed in set-up with a network error instead of testing what they were written for, although a copy of the tokenizer was already checked in. PR 1055 uses the local copy. **Resiliency, other I/O, test reliability.** Control case (fixed upstream); captured, not reproduced.",
+ "flow": {
+  "title": "What goes wrong before the fix",
+  "steps": [
+   {
+    "title": "CI starts on a fresh runner",
+    "sub": "The Hugging Face cache is empty"
+   },
+   {
+    "title": "A test calls AutoTokenizer.from_pretrained('gpt2')",
+    "sub": ""
+   },
+   {
+    "title": "It downloads five files from huggingface.co",
+    "sub": "tokenizer.json, vocab.json, merges.txt, \u2026",
+    "tone": "bad"
+   },
+   {
+    "title": "Offline or rate-limited: the test errors in set-up",
+    "sub": "Not in the assertion it was written for",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the developer expects",
+   "value": "A unit test",
+   "sub": "Runs offline, in milliseconds",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Network-dependent",
+   "sub": "Fails when the Hub is slow or unreachable",
+   "tone": "bad"
+  },
+  "caption": "From the code at BASE 14874fd0dc (tests/test_sft.py, test_supervised.py, test_text.py) and the fix d864d1d27c (PR 1055)."
+ },
+ "diagrams": [],
+ "noRecording": "This case was captured from the upstream fix and has not been reproduced or recorded with AppMap yet. The issue graph is drawn from the code at the commit before the fix. It is a Python test suite, so it could be recorded with appmap-python to show the outbound HTTPS calls."
+}
